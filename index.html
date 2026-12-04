@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LAM RP | نظام تقييم واختبار فريق الرقابة (Censorship Team)</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #eab308;
+      --accent-hover: #ca8a04;
+      --text-color: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --success-color: #22c55e;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); min-height: 100vh; padding: 1rem; }
+    .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; max-width: 900px; margin: 0 auto 1.5rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.9rem; }
+    input[type="text"], input[type="number"], input[type="file"], select { width: 100%; padding: 0.75rem; background-color: #0f172a; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-color); font-size: 0.95rem; }
+    input:focus, select:focus { outline: none; border-color: var(--accent-color); }
+    .btn { background-color: var(--accent-color); color: #0f172a; border: none; padding: 0.85rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1.05rem; transition: 0.2s; }
+    .btn:hover { background-color: var(--accent-hover); }
+    .q-box { background: #111827; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-right: 4px solid var(--accent-color); }
+    .score-select { margin-top: 0.5rem; background: #1e293b; color: #f8fafc; font-weight: bold; }
+    .model-ans { color: var(--success-color); font-size: 0.88rem; margin-top: 0.4rem; line-height: 1.5; }
+    
+    .brand-title {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent-color);
+      letter-spacing: 2px;
+      margin-bottom: 0.2rem;
+      text-transform: uppercase;
+    }
+
+    .sub-brand {
+      text-align: center;
+      color: #38bdf8;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 0.8rem;
+    }
+
+    .timer-display {
+      text-align: center;
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      padding: 0.6rem;
+      border-radius: 8px;
+      color: var(--accent-color);
+      font-weight: bold;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .view-section {
+      background: #111827;
+      border: 1px dashed var(--border-color);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="brand-title">LAM RP</div>
+    <div class="sub-brand">CENSORSHIP TEAM SYSTEM | نظام الرقابة</div>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 1rem;">نظام تقييم واختبار المتقدمين لفريق الرقابة والربط مع الديسكورد</p>
+
+    <!-- عرض الوقت المستغرق -->
+    <div class="timer-display" id="timer-box">
+      ⏱️ الوقت المستغرق في الاختبار: <span id="timer-text">0 دقيقة و 0 ثانية</span>
+    </div>
+
+    <!-- قسم الاطلاع السريع على لائحة الأسئلة والإجابات -->
+    <div class="view-section">
+      <h3 style="color: var(--accent-color); margin-bottom: 0.8rem; font-size: 1.1rem;">📖 مرجع الأسئلة والإجابات المعتمدة للرقابة (20 سؤال)</h3>
+      <div id="preview-content-container" style="max-height: 240px; overflow-y: auto; background: #0f172a; padding: 0.75rem; border-radius: 6px; font-size: 0.9rem; color: #cbd5e1;"></div>
+    </div>
+    
+    <form id="submission-form">
+      <!-- بيانات المختبِر (المسؤول) -->
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="tester-name">اسم المسؤول المختبِر:</label>
+          <input type="text" id="tester-name" placeholder="مثال: Supervisor_Name" required />
+        </div>
+        <div class="form-group">
+          <label for="tester-id">الـ Copy ID للمسؤول في الديسكورد:</label>
+          <input type="text" id="tester-id" placeholder="مثال: 123456789012345678" required />
+        </div>
+      </div>
+
+      <!-- بيانات المتقدم للرقابة -->
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="candidate-name">اسم المتقدم للرقابة:</label>
+          <input type="text" id="candidate-name" placeholder="مثال: Candidate_Name" required />
+        </div>
+        <div class="form-group">
+          <label for="candidate-id">الـ Copy ID للمتقدم في الديسكورد:</label>
+          <input type="text" id="candidate-id" placeholder="مثال: 987654321098765432" required />
+        </div>
+      </div>
+
+      <!-- رفع مقطع توثيق الاختبار -->
+      <div class="form-group">
+        <label for="proof-file">🎥 رفع مقطع توثيق المقابلة (اختياري):</label>
+        <input type="file" id="proof-file" accept="video/*" />
+      </div>
+
+      <!-- خانة العمر -->
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="candidate-age">🔢 عمر المتقدم (بالأرقام):</label>
+          <input type="number" id="candidate-age" placeholder="مثال: 19" min="1" max="100" required />
+        </div>
+        <div class="form-group">
+          <label for="pass-score">🎯 درجة النجاح المطلوبة (من 20):</label>
+          <input type="number" id="pass-score" value="16" min="1" max="20" required />
+        </div>
+      </div>
+
+      <h3 style="color: #38bdf8; margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">📝 أسئلة اختبار الرقابة (20 سؤال):</h3>
+      <div id="questions-container"></div>
+
+      <button type="submit" class="btn">إرسال نتيجة اختبار الرقابة للديسكورد 🚀</button>
+    </form>
+  </div>
+
+  <script>
+    // استبدل الروابط أدناه بروابط الـ Webhooks الخاصة برومات نتائج اختبار الرقابة
+    const DISCORD_WEBHOOK_SUCCESS = "https://discord.com/api/webhooks/1578517398489796754/IopCbv40TpePjA7gtw9Kv5l0CZX6zqzVWKFMXHDM5IAaUTRTcvyKw3xnQmAwKDJTfmwy";
+    const DISCORD_WEBHOOK_FAIL = "https://discord.com/api/webhooks/1578517398489796754/IopCbv40TpePjA7gtw9Kv5l0CZX6zqzVWKFMXHDM5IAaUTRTcvyKw3xnQmAwKDJTfmwy";
+
+    let startTime = Date.now();
+    let timerInterval = null;
+
+    function startTimer() {
+      startTime = Date.now();
+      if (timerInterval) clearInterval(timerInterval);
+
+      timerInterval = setInterval(() => {
+        let elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        let minutes = Math.floor(elapsedSeconds / 60);
+        let seconds = elapsedSeconds % 60;
+        document.getElementById('timer-text').innerText = `${minutes} دقيقة و ${seconds} ثانية`;
+      }, 1000);
+    }
+
+    function getFormattedElapsedTime() {
+      let elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+      let minutes = Math.floor(elapsedSeconds / 60);
+      let seconds = elapsedSeconds % 60;
+      return `${minutes} دقيقة و ${seconds} ثانية`;
+    }
+
+    // 20 سؤال مستخرجة من جداول Lam | Censorship Team
+    const censorshipQuestions = [
+      { 
+        q: "س1: ما هي عقوبة الاحتماء في المنطقة الآمنة أو القتل داخل المنطقة الآمنة؟", 
+        a: "يرفع للباند تيم مباشرة." 
+      },
+      { 
+        q: "س2: شخص قام بنقل أغراض شخصية من شخصية إلى شخصية أخرى، ما الإجراء المتخذ ضده؟", 
+        a: "يرفع للباند تيم مباشرة." 
+      },
+      { 
+        q: "س3: ما عقوبة إهانة شخص مسقط، وماذا تشمل هذه المخالفة؟", 
+        a: "يرفع للباند تيم مباشرة، وتشمل تصوير الجثة." 
+      },
+      { 
+        q: "س4: شخص استعمل عدة الغوص أو خوذة أثناء الفايت، ما حكمه؟ وهل هناك استثناء؟", 
+        a: "يرفع للباند تيم، وتُستثنى الخوذة للعساكر فقط في حال الاستنفار الأمني." 
+      },
+      { 
+        q: "س5: ما هي عقوبة التلفيت أثناء سيناريو، أو التحلل أثناء سيناريو، أو التحلل أثناء وجود مسعف؟", 
+        a: "يرفع للباند تيم مباشرة في جميع هذه الحالات." 
+      },
+      { 
+        q: "س6: ما حكم كل من: (التعدد، التخريب، ستريم سنايب، قتل الرهينة بدون سبب أو تحريرها بدون سبب)؟", 
+        a: "جميعها مخالفات جسيمة تُرفع للباند تيم مباشرة." 
+      },
+      { 
+        q: "س7: شخص تلفظ بمضايقات لفظية مثل (لعن الأهل أو سب الأهل أو إهانة شخص لافتعال مشاكل)، أو قام بالتحرش أو القذف، ما عقوبته؟", 
+        a: "يرفع للباند تيم مباشرة." 
+      },
+      { 
+        q: "س8: ما هي عقوبة (اللعن) بشكل عام، ومتى يتم تصعيدها للباند تيم؟", 
+        a: "عقوبتها Warn مباشر، وتُرفع للباند تيم إذا كان اللعن موجهاً للشخص نفسه كإساءة." 
+      },
+      { 
+        q: "س9: شخص قام بمقاومة غير واقعية أو تحرير غير واقعي أو كلبشة غير واقعية، ما الإجراء؟", 
+        a: "العقوبة Warn مباشر (مع ملاحظة أنه في التحرير غير الواقعي يتم تبنيد كل المشاركين ولو طلقوا بأمر عسكري، وفي المقاومة غير الواقعية يسمح بالتغاضي عن الباند في حال اتفقوا لإكمال السيناريو)." 
+      },
+      { 
+        q: "س10: ما عقوبة الخطف بغرض غير السرقة أو الخطف لمدة تزيد عن 20 دقيقة؟", 
+        a: "Warn مباشر." 
+      },
+      { 
+        q: "س11: شخص سرق مركبة خاصة، أو دورية شرطة، أو موتر مسعفين، أو اقتحم قصور وبيوت خاصة، ما عقوبته؟", 
+        a: "Warn مباشر." 
+      },
+      { 
+        q: "س12: كيف تتعامل مع شخص تدخل في سرقة لا تعنيه أو افتعل فايت بعد إعلان وقت الإعصار؟", 
+        a: "إذا لم يدخل بالسيناريو أو السرقة يُعطى Warn، وإذا دخل وتفاعل فيها يُرفع للباند تيم." 
+      },
+      { 
+        q: "س13: ما هي عقوبة (انتحال مسعفين وشرطة، VDM، RDM، واستعمال ركضة ممنوعة flee بجميع أنواعها)؟", 
+        a: "Warn مباشر." 
+      },
+      { 
+        q: "س14: ما حكم تعبئة البيانات أثناء وجود مسعف، أو تهديد مسعف، أو قتل مسعف؟", 
+        a: "Warn مباشر." 
+      },
+      { 
+        q: "س15: شخص يحمل أسلحة بيضاء للإسعاف، أو رجع للسيناريو بعد الموت، ما الإجراء الصحيح؟", 
+        a: "العقوبة Warn، ولكن في حمل الأسلحة البيضاء للإسعاف إذا لم يتخلص منه مباشرة يُرفع للباند تيم، وفي الرجوع بعد الموت يُشدد عليه خصوصاً إذا كان شوت فاير سواء للعساكر أو المواطنين." 
+      },
+      { 
+        q: "س16: ما هو تدرج العقوبات لمخالفات المنطقة الآمنة مثل (طلق، ضرب، استخراج سلاح، بيع ممنوعات، أو نطح بمنطقة آمنة)؟", 
+        a: "المرة الأولى: DM | المرة الثانية: Warn | المرة الثالثة: يرفع للباند تيم (مع إرجاع المسروقات في النصب/البيع، وملاحظة أنه في حال السيناريو يحق له نطحة واحدة فقط)." 
+      },
+      { 
+        q: "س17: شخص قام بحمل غير واقعي (مثل حمل صديقه بالسيارة أو حمل مجموعة أشخاص على كتفه) أو نطح غير واقعي، ما تدرج عقوبته؟", 
+        a: "المرة الأولى: DM | المرة الثانية: Warn | المرة الثالثة: يرفع للباند تيم." 
+      },
+      { 
+        q: "س18: ما هي عقوبة من يتكلم وهو مسقط، ومتى تُرفع للباند فوراً؟", 
+        a: "تدرجها: DM ثم Warn ثم يرفع للباند تيم، ولكن إذا تسبب كلامه في تخريب السيناريو تُرفع للباند فوراً." 
+      },
+      { 
+        q: "س19: ما تدرج عقوبة كل من: (صعود أوف رود بمركبة سيدان، اتخاذ المواطن صديقه كرهينة، سيناريو أو سرقة بدون تخطيط، الحلف، التلويت، عدم تقدير الحياة، افتعال فايت بدون سبب)؟", 
+        a: "المرة الأولى: DM | المرة الثانية: Warn | المرة الثالثة: يرفع للباند تيم (مع إرجاع الفلوس لصاحبها في التلويت)." 
+      },
+      { 
+        q: "س20: ما تدرج عقوبة (تواصل غير شرعي ميتا قيمنق، مصطلحات خارج الرول بلاي مثل ولد عمي/أخوي، الخروج عن الرول بلاي، دمج شخصيات، تواجد بالمستشفى بدون سبب، تحريك جثة لغير المساعدة، أو لبس/حركة مخلة)؟", 
+        a: "المرة الأولى: DM | المرة الثانية: Warn | المرة الثالثة: يرفع للباند تيم (مع ملاحظة أن الميتا قيمنق يُسمح به فقط في حال كان الشخص بالسيرفر والآخر لا)." 
+      }
+    ];
+
+    function renderPreviewContent() {
+      const container = document.getElementById('preview-content-container');
+      container.innerHTML = censorshipQuestions.map((item) => `
+        <div style="margin-bottom: 0.75rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.5rem;">
+          <strong style="color: #eab308;">${item.q}</strong><br/>
+          <span style="color: #22c55e;">✅ الإجابة: ${item.a}</span>
+        </div>
+      `).join('');
+    }
+
+    function loadQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      censorshipQuestions.forEach((item, idx) => {
+        container.innerHTML += `
+          <div class="q-box">
+            <label><strong>${item.q}</strong></label>
+            <div class="model-ans">✅ الإجابة النموذجية: ${item.a}</div>
+
+            <div style="margin-top: 0.75rem;">
+              <label style="font-size: 0.85rem; color: var(--text-color);">تقييم إجابة المتقدم:</label>
+              <select class="score-select" data-idx="${idx}">
+                <option value="1">✅ إجابة صحيحة وكاملة (1 نقطة)</option>
+                <option value="0.5">⚠️ إجابة ناقصة / نسي التنبيه (0.5 نقطة)</option>
+                <option value="0">❌ إجابة خاطئة (0 نقطة)</option>
+              </select>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    document.getElementById('submission-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const testerName = document.getElementById('tester-name').value;
+      const testerId = document.getElementById('tester-id').value;
+      const candidateName = document.getElementById('candidate-name').value;
+      const candidateId = document.getElementById('candidate-id').value;
+      const candidateAge = document.getElementById('candidate-age').value;
+      const passScoreRequired = parseFloat(document.getElementById('pass-score').value);
+      const timeTaken = getFormattedElapsedTime();
+
+      let totalScore = 0;
+      let maxScore = censorshipQuestions.length;
+
+      document.querySelectorAll('.q-box').forEach((box) => {
+        const scoreVal = parseFloat(box.querySelector('.score-select').value);
+        totalScore += scoreVal;
+      });
+
+      const percentage = Math.round((totalScore / maxScore) * 100);
+      let isPassed = totalScore >= passScoreRequired;
+      
+      let statusEmoticon = isPassed 
+        ? `🎉 مقبول في فريق الرقابة (اجتاز ${passScoreRequired} نقطة)` 
+        : `❌ مرفوض (لم يحقق درجة النجاح المطلوبة: ${passScoreRequired})`;
+
+      let alertMessage = isPassed 
+        ? `✅ تم إرسال تقرير القبول في الرقابة للديسكورد بنجاح!\nالنقاط المكتسبة: ${totalScore} من ${maxScore}\nالحالة: مقبول 🎉\nالوقت المستغرق: ${timeTaken}`
+        : `⚠️ تم إرسال تقرير الرفض للديسكورد!\nالنقاط المكتسبة: ${totalScore} من ${maxScore}\nالحالة: مرفوض ❌\nالوقت المستغرق: ${timeTaken}`;
+
+      let targetWebhookUrl = isPassed ? DISCORD_WEBHOOK_SUCCESS : DISCORD_WEBHOOK_FAIL;
+
+      const payload = {
+        embeds: [{
+          title: `🛡️ [LAM RP] نتيجة اختبار القبول - Censorship Team`,
+          color: isPassed ? 0x22C55E : 0xEF4444,
+          fields: [
+            { name: "👨‍⚖️ المسؤول المختبِر", value: `${testerName}\n(\`<@${testerId}>\` - \`${testerId}\`)`, inline: true },
+            { name: "👤 المتقدم للرقابة", value: `${candidateName}\n(\`<@${candidateId}>\` - \`${candidateId}\`)`, inline: true },
+            { name: "🏆 النتيجة النهائية", value: `**النقاط:** ${totalScore} من ${maxScore} (${percentage}%)\n**حالة التقييم:** ${statusEmoticon}`, inline: false },
+            { name: "🔢 عمر المتقدم", value: `${candidateAge} سنة`, inline: true },
+            { name: "⏱️ الوقت المستغرق", value: `\`${timeTaken}\``, inline: true }
+          ],
+          footer: { text: "LAM RP | Censorship Team Evaluation System" },
+          timestamp: new Date()
+        }]
+      };
+
+      const formData = new FormData();
+      formData.append('payload_json', JSON.stringify(payload));
+
+      const proofFile = document.getElementById('proof-file').files[0];
+      if (proofFile) {
+        formData.append('file1', proofFile);
+      }
+
+      fetch(targetWebhookUrl, {
+        method: 'POST',
+        body: formData
+      })
+      .then(() => {
+        alert(alertMessage);
+        document.getElementById('submission-form').reset();
+        loadQuestions();
+        startTimer();
+      })
+      .catch((err) => {
+        alert('❌ حدث خطأ أثناء الإرسال، تأكد من وضع روابط الـ Webhooks الصحيحة وحجم الملف المرفق.');
+      });
+    });
+
+    renderPreviewContent();
+    loadQuestions();
+    startTimer();
+  </script>
+</body>
+</html>
